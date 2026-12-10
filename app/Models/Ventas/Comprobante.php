@@ -9,6 +9,7 @@ use App\Dominio\Ventas\TipoComprobante;
 use App\Models\Contabilidad\Asiento;
 use App\Models\Fiscal\PuntoVenta;
 use App\Models\Terceros\Tercero;
+use App\Models\Tesoreria\CobroImputacion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -146,6 +147,37 @@ class Comprobante extends Model
 
         return 'Este comprobante es de prueba y no tiene validez fiscal: todavía '.
             'no está cargado el certificado de ARCA.';
+    }
+
+    /**
+     * @return HasMany<CobroImputacion, $this>
+     */
+    public function imputaciones(): HasMany
+    {
+        return $this->hasMany(CobroImputacion::class);
+    }
+
+    /**
+     * Lo que todavía se debe de este comprobante.
+     *
+     * Se calcula sumando lo imputado y no se guarda aparte: un contador de
+     * «pagado» que se mantiene a mano se desincroniza el día que alguien
+     * borre o corrija un recibo, y entonces la cuenta corriente miente sin
+     * que nada lo indique.
+     */
+    public function saldo(): Monto
+    {
+        $cobrado = Monto::centavosDe(
+            (int) $this->imputaciones()->sum('importe'),
+            Moneda::from($this->moneda ?? 'ARS'),
+        );
+
+        return $this->totalMonto()->menos($cobrado);
+    }
+
+    public function estaCancelado(): bool
+    {
+        return ! $this->saldo()->esPositivo();
     }
 
     /**

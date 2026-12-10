@@ -2,6 +2,8 @@
 
 namespace App\Models\Terceros;
 
+use App\Dominio\Comun\Moneda;
+use App\Dominio\Comun\Monto;
 use App\Dominio\Terceros\CondicionIibb;
 use App\Dominio\Terceros\CondicionIva;
 use App\Dominio\Terceros\Cuit;
@@ -9,6 +11,7 @@ use App\Dominio\Terceros\Excepciones\CuitInvalido;
 use App\Dominio\Terceros\RolTercero;
 use App\Dominio\Terceros\TipoDocumento;
 use App\Dominio\Terceros\TipoDomicilio;
+use App\Models\Ventas\Comprobante;
 use Database\Factories\Terceros\TerceroFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -175,6 +178,36 @@ class Tercero extends Model
             'roles',
             fn (Builder $roles) => $roles->where('rol', $rol->value)->where('activo', true),
         );
+    }
+
+    /**
+     * @return HasMany<Comprobante, $this>
+     */
+    public function comprobantes(): HasMany
+    {
+        return $this->hasMany(Comprobante::class);
+    }
+
+    /**
+     * Cuánto debe este cliente: la suma de lo que no pagó.
+     *
+     * Es la pregunta por la que existe la cuenta corriente, así que la
+     * respuesta se calcula de los comprobantes y los recibos, no de un
+     * saldo guardado que puede quedar viejo.
+     */
+    public function deuda(): Monto
+    {
+        $deuda = Monto::cero(Moneda::Ars);
+
+        foreach ($this->comprobantes()->with('imputaciones')->get() as $comprobante) {
+            $saldo = $comprobante->saldo();
+
+            if ($saldo->esPositivo()) {
+                $deuda = $deuda->mas($saldo);
+            }
+        }
+
+        return $deuda;
     }
 
     /**

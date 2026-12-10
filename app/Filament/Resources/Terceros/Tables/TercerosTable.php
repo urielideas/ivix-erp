@@ -33,6 +33,18 @@ class TercerosTable
                     ->sortable()
                     ->description(fn (Tercero $t): ?string => $t->nombre_fantasia),
 
+                // Lo que debe, que es la pregunta que se le hace a esta
+                // lista cuando alguien llama.
+                TextColumn::make('deuda')
+                    ->label('Debe')
+                    ->state(fn (Tercero $t): ?string => $t->deuda()->esPositivo()
+                        ? $t->deuda()->escrito()
+                        : null)
+                    ->placeholder('al día')
+                    ->color(fn (Tercero $t): string => $t->deuda()->esPositivo() ? 'warning' : 'gray')
+                    ->alignEnd()
+                    ->fontFamily('mono'),
+
                 TextColumn::make('numero_documento')
                     ->label('Documento')
                     ->searchable()

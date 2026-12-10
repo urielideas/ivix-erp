@@ -57,6 +57,12 @@ enum Permiso: string
     case VentasAnular = 'ventas.anular';
     case VentasPreciosFijar = 'ventas.precios.fijar';
 
+    // Tesorería
+    case TesoreriaVer = 'tesoreria.ver';
+    case TesoreriaCobrar = 'tesoreria.cobrar';
+    case TesoreriaPagar = 'tesoreria.pagar';
+    case TesoreriaCuentasAdministrar = 'tesoreria.cuentas.administrar';
+
     // Sistema
     case SistemaUsuariosAdministrar = 'sistema.usuarios.administrar';
     case SistemaRolesAdministrar = 'sistema.roles.administrar';
@@ -71,6 +77,7 @@ enum Permiso: string
             str_starts_with($this->value, 'inventario.') => 'Inventario',
             str_starts_with($this->value, 'posventa.') => 'Posventa',
             str_starts_with($this->value, 'ventas.') => 'Ventas',
+            str_starts_with($this->value, 'tesoreria.') => 'Tesorería',
             default => 'Sistema',
         };
     }
@@ -114,6 +121,11 @@ enum Permiso: string
             self::VentasEmitir => 'Emitir facturas y notas',
             self::VentasAnular => 'Anular comprobantes con una nota de crédito',
             self::VentasPreciosFijar => 'Fijar precios y descuentos',
+
+            self::TesoreriaVer => 'Ver cobros, pagos y cuentas',
+            self::TesoreriaCobrar => 'Registrar cobros',
+            self::TesoreriaPagar => 'Registrar pagos',
+            self::TesoreriaCuentasAdministrar => 'Administrar cajas y cuentas bancarias',
 
             self::SistemaUsuariosAdministrar => 'Administrar usuarios',
             self::SistemaRolesAdministrar => 'Administrar roles y permisos',

@@ -18,7 +18,7 @@ class ComprobantesTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['tercero', 'puntoVenta']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['tercero', 'puntoVenta', 'imputaciones']))
             ->columns([
                 TextColumn::make('numero')
                     ->label('Comprobante')
@@ -59,6 +59,17 @@ class ComprobantesTable
                     ->fontFamily('mono')
                     ->weight('medium'),
 
+                // La pregunta que se le hace a esta lista: qué falta
+                // cobrar.
+                TextColumn::make('saldo')
+                    ->label('Debe')
+                    ->state(fn (Comprobante $c): string => $c->estaCancelado()
+                        ? 'cobrado'
+                        : $c->saldo()->escrito())
+                    ->color(fn (Comprobante $c): string => $c->estaCancelado() ? 'success' : 'warning')
+                    ->alignEnd()
+                    ->fontFamily('mono'),
+
                 // Lo primero que hay que poder ver de un vistazo: cuáles
                 // valen y cuáles son de prueba.
                 IconColumn::make('es_fiscal')
@@ -80,6 +91,12 @@ class ComprobantesTable
                     ->options(collect(LetraComprobante::cases())
                         ->mapWithKeys(fn (LetraComprobante $l): array => [$l->value => $l->value])
                         ->all()),
+
+                Filter::make('impagos')
+                    ->label('Solo los que todavía deben')
+                    ->query(fn (Builder $query): Builder => $query->whereRaw(
+                        'total > coalesce((select sum(importe) from cobro_imputaciones where comprobante_id = comprobantes.id), 0)',
+                    )),
 
                 Filter::make('de_prueba')
                     ->label('Solo los de prueba')
