@@ -38,6 +38,7 @@ class AccesoSeeder extends Seeder
         if ($usuario->wasRecentlyCreated) {
             $usuario->dar(Permiso::TercerosVer);
             $usuario->dar(Permiso::InventarioVer);
+            $usuario->dar(Permiso::PosventaVer);
         }
     }
 }

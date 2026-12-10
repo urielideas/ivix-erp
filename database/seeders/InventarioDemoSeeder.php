@@ -66,14 +66,19 @@ class InventarioDemoSeeder extends Seeder
                 fecha: CarbonImmutable::parse('2026-03-05'),
             );
 
-            // Y volvió al taller por una falla.
+            // Que vuelva al taller lo hace PosventaDemoSeeder abriendo la
+            // orden: un equipo está en el taller porque hay una orden, y
+            // meterlo por afuera dejaría stock sin nada que lo explique.
+        }
+
+        if ($cliente !== null) {
+            // Una vendida hace rato, para ver también el caso sin cobertura.
             $mover->handle(
-                $series[0]->fresh(),
-                EstadoSerie::EnServicio,
-                MotivoMovimiento::IngresoPorServicio,
-                deposito: $taller,
-                fecha: CarbonImmutable::parse('2026-04-02'),
-                notas: 'Ruido en el motor del cepillo lateral.',
+                $series[3],
+                EstadoSerie::Entregada,
+                MotivoMovimiento::Entrega,
+                tercero: $cliente,
+                fecha: CarbonImmutable::parse('2025-01-15'),
             );
         }
 

@@ -45,6 +45,12 @@ enum Permiso: string
     case InventarioSeriesMover = 'inventario.series.mover';
     case InventarioAjustar = 'inventario.ajustar';
 
+    // Posventa
+    case PosventaVer = 'posventa.ver';
+    case PosventaRecibir = 'posventa.recibir';
+    case PosventaTrabajar = 'posventa.trabajar';
+    case PosventaCerrar = 'posventa.cerrar';
+
     // Sistema
     case SistemaUsuariosAdministrar = 'sistema.usuarios.administrar';
     case SistemaRolesAdministrar = 'sistema.roles.administrar';
@@ -57,6 +63,7 @@ enum Permiso: string
             str_starts_with($this->value, 'terceros.') => 'Terceros',
             str_starts_with($this->value, 'fiscal.') => 'Fiscal',
             str_starts_with($this->value, 'inventario.') => 'Inventario',
+            str_starts_with($this->value, 'posventa.') => 'Posventa',
             default => 'Sistema',
         };
     }
@@ -90,6 +97,11 @@ enum Permiso: string
             self::InventarioSeriesRecibir => 'Recibir unidades y darles número de serie',
             self::InventarioSeriesMover => 'Mover unidades: trasladar, reservar, entregar',
             self::InventarioAjustar => 'Ajustar el inventario a mano',
+
+            self::PosventaVer => 'Ver las órdenes de servicio',
+            self::PosventaRecibir => 'Recibir un equipo y abrir su orden',
+            self::PosventaTrabajar => 'Mover la orden por el taller',
+            self::PosventaCerrar => 'Cerrar la orden y devolver el equipo',
 
             self::SistemaUsuariosAdministrar => 'Administrar usuarios',
             self::SistemaRolesAdministrar => 'Administrar roles y permisos',
