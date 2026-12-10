@@ -45,6 +45,19 @@ class TercerosTable
                     ->alignEnd()
                     ->fontFamily('mono'),
 
+                // Y lo que se le debe, que es la otra mitad: un tercero
+                // puede ser cliente y proveedor a la vez.
+                TextColumn::make('loQueSeLeDebe')
+                    ->label('Se le debe')
+                    ->state(fn (Tercero $t): ?string => $t->loQueSeLeDebe()->esPositivo()
+                        ? $t->loQueSeLeDebe()->escrito()
+                        : null)
+                    ->placeholder('—')
+                    ->color(fn (Tercero $t): string => $t->loQueSeLeDebe()->esPositivo() ? 'danger' : 'gray')
+                    ->alignEnd()
+                    ->fontFamily('mono')
+                    ->toggleable(),
+
                 TextColumn::make('numero_documento')
                     ->label('Documento')
                     ->searchable()

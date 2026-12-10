@@ -99,6 +99,7 @@ class PlanDeCuentasSeeder extends Seeder
         ['2.1.02.007', 'Ingresos brutos a pagar', TipoCuenta::Pasivo],
         ['2.1.02.008', 'Impuesto a las ganancias a pagar', TipoCuenta::Pasivo],
         ['2.1.02.009', 'Derechos de importación a pagar', TipoCuenta::Pasivo],
+        ['2.1.02.010', 'Retenciones a depositar - IIBB', TipoCuenta::Pasivo],
 
         ['2.1.03', 'Cargas sociales y remuneraciones', TipoCuenta::Pasivo],
         ['2.1.03.001', 'Sueldos a pagar', TipoCuenta::Pasivo],

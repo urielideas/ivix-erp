@@ -14,7 +14,7 @@ class FacturasCompraTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('tercero'))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['tercero', 'imputaciones']))
             ->columns([
                 TextColumn::make('numero')
                     ->label('Comprobante')
@@ -53,6 +53,17 @@ class FacturasCompraTable
                     ->label('Total')
                     ->state(fn (FacturaCompra $f): string => $f->totalMonto()->escrito())
                     ->alignEnd()->fontFamily('mono')->weight('medium'),
+
+                // Lo que falta pagar es lo que se mira todos los días; el
+                // total ya pasó.
+                TextColumn::make('saldo')
+                    ->label('Se le debe')
+                    ->state(fn (FacturaCompra $f): string => $f->estaCancelada()
+                        ? 'pagada'
+                        : $f->saldo()->escrito())
+                    ->badge()
+                    ->color(fn (FacturaCompra $f): string => $f->estaCancelada() ? 'success' : 'warning')
+                    ->alignEnd(),
             ])
             ->filters([
                 SelectFilter::make('tercero_id')

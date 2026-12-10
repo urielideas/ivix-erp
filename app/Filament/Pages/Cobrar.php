@@ -105,7 +105,7 @@ class Cobrar extends Page
                     ->description('Lo que no se impute queda como anticipo del cliente.')
                     ->schema([
                         Repeater::make('imputaciones')
-                            ->label('')
+                            ->hiddenLabel()
                             ->addable(false)
                             ->columns(12)
                             ->live()
@@ -135,7 +135,7 @@ class Cobrar extends Page
                 Section::make('Con qué')
                     ->schema([
                         Repeater::make('pagos')
-                            ->label('')
+                            ->hiddenLabel()
                             ->addActionLabel('Agregar una forma de pago')
                             ->columns(12)
                             ->live()

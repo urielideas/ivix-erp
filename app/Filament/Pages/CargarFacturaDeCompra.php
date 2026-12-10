@@ -140,7 +140,7 @@ class CargarFacturaDeCompra extends Page
                 Section::make('Detalle')
                     ->schema([
                         Repeater::make('renglones')
-                            ->label('')
+                            ->hiddenLabel()
                             ->addActionLabel('Agregar un renglón')
                             ->columns(12)
                             ->live()
@@ -216,7 +216,7 @@ class CargarFacturaDeCompra extends Page
                     ->collapsed()
                     ->schema([
                         Repeater::make('percepciones')
-                            ->label('')
+                            ->hiddenLabel()
                             ->addActionLabel('Agregar una percepción')
                             ->columns(2)
                             ->live()

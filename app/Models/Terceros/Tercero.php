@@ -11,6 +11,7 @@ use App\Dominio\Terceros\Excepciones\CuitInvalido;
 use App\Dominio\Terceros\RolTercero;
 use App\Dominio\Terceros\TipoDocumento;
 use App\Dominio\Terceros\TipoDomicilio;
+use App\Models\Compras\FacturaCompra;
 use App\Models\Ventas\Comprobante;
 use Database\Factories\Terceros\TerceroFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -195,6 +196,35 @@ class Tercero extends Model
      * respuesta se calcula de los comprobantes y los recibos, no de un
      * saldo guardado que puede quedar viejo.
      */
+    /**
+     * Lo que IVIX le debe a este proveedor.
+     *
+     * Es el otro lado de deuda(): un tercero puede ser cliente y proveedor
+     * a la vez, y las dos cuentas no se compensan solas.
+     */
+    public function loQueSeLeDebe(): Monto
+    {
+        $deuda = Monto::cero(Moneda::Ars);
+
+        foreach ($this->facturasDeCompra()->with('imputaciones')->get() as $factura) {
+            $saldo = $factura->saldo();
+
+            if ($saldo->esPositivo()) {
+                $deuda = $deuda->mas($saldo);
+            }
+        }
+
+        return $deuda;
+    }
+
+    /**
+     * @return HasMany<FacturaCompra, $this>
+     */
+    public function facturasDeCompra(): HasMany
+    {
+        return $this->hasMany(FacturaCompra::class);
+    }
+
     public function deuda(): Monto
     {
         $deuda = Monto::cero(Moneda::Ars);

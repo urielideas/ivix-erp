@@ -8,6 +8,7 @@ use App\Dominio\Fiscal\LetraComprobante;
 use App\Dominio\Ventas\TipoComprobante;
 use App\Models\Contabilidad\Asiento;
 use App\Models\Terceros\Tercero;
+use App\Models\Tesoreria\PagoImputacion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -89,6 +90,32 @@ class FacturaCompra extends Model
     public function percepcionesCobradas(): HasMany
     {
         return $this->hasMany(FacturaCompraPercepcion::class);
+    }
+
+    /**
+     * @return HasMany<PagoImputacion, $this>
+     */
+    public function imputaciones(): HasMany
+    {
+        return $this->hasMany(PagoImputacion::class, 'factura_compra_id');
+    }
+
+    /**
+     * Lo que todavía se le debe al proveedor por esta factura.
+     */
+    public function saldo(): Monto
+    {
+        $pagado = Monto::centavosDe(
+            (int) $this->imputaciones()->sum('importe'),
+            Moneda::from($this->moneda ?? 'ARS'),
+        );
+
+        return $this->totalMonto()->menos($pagado);
+    }
+
+    public function estaCancelada(): bool
+    {
+        return ! $this->saldo()->esPositivo();
     }
 
     public function escrito(): string
