@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Dominio\Acceso;
+
+/**
+ * Todo lo que se puede hacer en el sistema, enumerado.
+ *
+ * Los permisos son código y no datos: aparecen cuando se escribe el módulo
+ * que los usa y desaparecen cuando ese módulo se va. Guardarlos en una tabla
+ * dejaría filas huérfanas apuntando a pantallas que ya no existen.
+ *
+ * El administrador los tiene todos sin que nadie se los dé, así que agregar
+ * un caso acá no lo deja a medias.
+ */
+enum Permiso: string
+{
+    // Contabilidad
+    case ContabilidadVer = 'contabilidad.ver';
+    case ContabilidadAsientosCrear = 'contabilidad.asientos.crear';
+    case ContabilidadAsientosAnular = 'contabilidad.asientos.anular';
+    case ContabilidadPlanEditar = 'contabilidad.plan.editar';
+    case ContabilidadPeriodosCerrar = 'contabilidad.periodos.cerrar';
+    case ContabilidadEjercicioCerrar = 'contabilidad.ejercicio.cerrar';
+    case ContabilidadInformesVer = 'contabilidad.informes.ver';
+
+    // Terceros
+    case TercerosVer = 'terceros.ver';
+    case TercerosCrear = 'terceros.crear';
+    case TercerosEditar = 'terceros.editar';
+    case TercerosDesactivar = 'terceros.desactivar';
+    case TercerosCreditoFijar = 'terceros.credito.fijar';
+
+    // Fiscal
+    case FiscalVer = 'fiscal.ver';
+    case FiscalEmpresaEditar = 'fiscal.empresa.editar';
+    case FiscalCertificadoCargar = 'fiscal.certificado.cargar';
+    case FiscalPuntosVentaAdministrar = 'fiscal.puntos_venta.administrar';
+    case FiscalLibrosVer = 'fiscal.libros.ver';
+
+    // Sistema
+    case SistemaUsuariosAdministrar = 'sistema.usuarios.administrar';
+    case SistemaRolesAdministrar = 'sistema.roles.administrar';
+    case SistemaAuditoriaVer = 'sistema.auditoria.ver';
+
+    public function modulo(): string
+    {
+        return match (true) {
+            str_starts_with($this->value, 'contabilidad.') => 'Contabilidad',
+            str_starts_with($this->value, 'terceros.') => 'Terceros',
+            str_starts_with($this->value, 'fiscal.') => 'Fiscal',
+            default => 'Sistema',
+        };
+    }
+
+    public function etiqueta(): string
+    {
+        return match ($this) {
+            self::ContabilidadVer => 'Ver el Libro Diario y el plan de cuentas',
+            self::ContabilidadAsientosCrear => 'Registrar asientos',
+            self::ContabilidadAsientosAnular => 'Revertir asientos registrados',
+            self::ContabilidadPlanEditar => 'Modificar el plan de cuentas',
+            self::ContabilidadPeriodosCerrar => 'Cerrar y reabrir períodos',
+            self::ContabilidadEjercicioCerrar => 'Cerrar el ejercicio',
+            self::ContabilidadInformesVer => 'Ver balances y mayores',
+
+            self::TercerosVer => 'Ver clientes, proveedores y transportistas',
+            self::TercerosCrear => 'Dar de alta un tercero',
+            self::TercerosEditar => 'Modificar los datos de un tercero',
+            self::TercerosDesactivar => 'Dar de baja un tercero',
+            self::TercerosCreditoFijar => 'Fijar el límite de crédito y los días de pago',
+
+            self::FiscalVer => 'Ver la configuración fiscal',
+            self::FiscalEmpresaEditar => 'Modificar los datos de la empresa',
+            self::FiscalCertificadoCargar => 'Cargar el certificado de ARCA',
+            self::FiscalPuntosVentaAdministrar => 'Administrar los puntos de venta',
+            self::FiscalLibrosVer => 'Ver los libros de IVA',
+
+            self::SistemaUsuariosAdministrar => 'Administrar usuarios',
+            self::SistemaRolesAdministrar => 'Administrar roles y permisos',
+            self::SistemaAuditoriaVer => 'Ver la bitácora del sistema',
+        };
+    }
+
+    /**
+     * Los permisos agrupados por módulo, para poder mostrarlos en pantalla
+     * sin una lista suelta de cincuenta renglones.
+     *
+     * @return array<string, list<self>>
+     */
+    public static function porModulo(): array
+    {
+        $agrupados = [];
+
+        foreach (self::cases() as $permiso) {
+            $agrupados[$permiso->modulo()][] = $permiso;
+        }
+
+        return $agrupados;
+    }
+}

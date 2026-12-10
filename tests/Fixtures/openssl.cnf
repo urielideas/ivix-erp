@@ -1,0 +1,17 @@
+# Configuración mínima de OpenSSL, usada SOLO por las pruebas para fabricar
+# pares certificado/clave de mentira.
+#
+# PHP en Windows no trae un openssl.cnf y sin él openssl_pkey_new() falla. El
+# código de producción no lo necesita: parsear un certificado y verificar que
+# la clave le corresponde no leen configuración.
+
+[ req ]
+default_bits       = 2048
+default_md         = sha256
+distinguished_name = req_distinguished_name
+prompt             = no
+
+[ req_distinguished_name ]
+C  = AR
+O  = Prueba
+CN = prueba

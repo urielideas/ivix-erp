@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Dominio\Acceso\Permiso;
+use App\Models\Acceso\Rol;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -31,6 +33,36 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Un usuario con el rol de administración: puede todo.
+     */
+    public function administrador(): static
+    {
+        return $this->state(fn (): array => [
+            'rol_id' => Rol::factory()->administrador(),
+        ]);
+    }
+
+    /**
+     * Un usuario con un rol propio y solo los permisos que se le pasan.
+     */
+    public function conPermisos(Permiso ...$permisos): static
+    {
+        return $this->state(fn (): array => [
+            'rol_id' => Rol::factory()->con(...$permisos),
+        ]);
+    }
+
+    /**
+     * Un usuario con un rol sin ningún permiso.
+     */
+    public function conRol(string $nombre): static
+    {
+        return $this->state(fn (): array => [
+            'rol_id' => Rol::factory()->state(['nombre' => $nombre]),
+        ]);
     }
 
     /**

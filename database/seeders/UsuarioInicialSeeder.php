@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Acceso\Rol;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -28,9 +29,16 @@ class UsuarioInicialSeeder extends Seeder
             return;
         }
 
+        $administracion = Rol::query()->where('es_administrador', true)->first();
+
         User::query()->updateOrCreate(
             ['email' => $correo],
-            ['name' => 'Administración', 'password' => Hash::make($clave)],
+            [
+                'name' => 'Administración',
+                'password' => Hash::make($clave),
+                'rol_id' => $administracion?->id,
+                'activo' => true,
+            ],
         );
 
         $this->command?->info("Usuario {$correo} listo.");

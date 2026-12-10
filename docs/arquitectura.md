@@ -163,18 +163,30 @@ Autenticación entre los dos: token de servicio con permisos acotados
 
 ---
 
-## Lo que falta decidir, y es decisión tuya
+## Decisiones tomadas
 
-Ninguna de estas frena la construcción del núcleo, pero cada una cambia un
-módulo cuando llegue su turno.
+Respondidas el 10 de diciembre de 2026. Cada una define cómo se construye el
+módulo que le toca, así que están acá y no en una conversación.
 
-1. **Condición fiscal de IVIX**: responsable inscripto se asume. Define qué
-   comprobantes se emiten (A/B contra C) y qué libros hacen falta.
-2. **Punto de venta y certificado de ARCA**: hasta tenerlos, factura
-   electrónica queda en modo de prueba.
-3. **Jurisdicciones de IIBB**: si hay Convenio Multilateral, cambia el
-   cálculo de percepciones y el padrón a consultar.
-4. **Ejercicio en curso**: fecha de cierre y si hay que cargar saldos de
-   apertura de un sistema anterior.
-5. **Ajuste por inflación**: si se aplica (RT 6) y desde qué ejercicio.
-6. **Quién usa el sistema**: cuántas personas y con qué permisos.
+| # | Decisión | Qué implica |
+|---|---|---|
+| 1 | **IVIX es responsable inscripto** | Emite A a responsables inscriptos y B a monotributistas, exentos y consumidores finales. Nunca C. Lleva libro de IVA ventas y compras. |
+| 2 | **Sin punto de venta ni certificado de ARCA todavía** | La facturación electrónica arranca en **homologación**. El sistema tiene que poder cargar el certificado y la clave cuando lleguen, y pasar a producción sin tocar código. |
+| 3 | **IIBB por Convenio Multilateral** | El impuesto se reparte entre jurisdicciones por coeficiente. Las percepciones se calculan por jurisdicción del cliente, y hay que consultar el padrón de cada una. |
+| 4 | **Ejercicio en curso cierra el 31/12/2026** | Hay que **cargar saldos de apertura** de un sistema anterior: un asiento de apertura que cuadre, cuenta por cuenta. |
+| 5 | **Ajuste por inflación RT 6: se aplica, desde el ejercicio nuevo** | El ejercicio que cierra el 31/12/2026 va sin ajustar. El siguiente lleva reexpresión por índice y RECPAM. |
+| 6 | **Cuatro usuarios, dos roles** | **Administrador** hace todo. **Usuario** arranca sin nada y se le habilita permiso por permiso, pantalla por pantalla. |
+
+### Lo que falta para la decisión 2
+
+El certificado de ARCA se tramita con una clave privada que genera la empresa.
+El sistema guarda las dos cosas cifradas y nunca las muestra enteras. Lo que
+hace falta de afuera:
+
+1. El **CUIT** de IVIX y su clave fiscal nivel 3.
+2. Generar el pedido de certificado (CSR) y subirlo a ARCA.
+3. El **certificado** que ARCA devuelve (`.crt`).
+4. El **punto de venta** habilitado para comprobantes electrónicos.
+
+Hasta que estén, todo comprobante se emite contra el entorno de homologación y
+queda marcado como de prueba: no tiene validez fiscal y no entra en los libros.
