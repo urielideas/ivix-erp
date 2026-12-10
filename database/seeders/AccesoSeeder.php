@@ -42,6 +42,7 @@ class AccesoSeeder extends Seeder
             $usuario->dar(Permiso::VentasVer);
             $usuario->dar(Permiso::TesoreriaVer);
             $usuario->dar(Permiso::ComprasVer);
+            $usuario->dar(Permiso::ComercialVer);
         }
     }
 }

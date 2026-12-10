@@ -3,6 +3,15 @@
 return [
 
     /*
+     * El puente con www.ivixrobotics.com. Sin clave configurada el
+     * endpoint no atiende a nadie, que es lo que queremos cuando todavía
+     * no se definió.
+     */
+    'sitio' => [
+        'clave' => env('SITIO_CLAVE'),
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Third Party Services
     |--------------------------------------------------------------------------

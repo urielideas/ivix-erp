@@ -11,6 +11,7 @@ namespace App\Dominio\Terceros;
  */
 enum RolTercero: string
 {
+    case Prospecto = 'prospecto';
     case Cliente = 'cliente';
     case Proveedor = 'proveedor';
     case Empleado = 'empleado';
@@ -19,6 +20,7 @@ enum RolTercero: string
     public function etiqueta(): string
     {
         return match ($this) {
+            self::Prospecto => 'Prospecto',
             self::Cliente => 'Cliente',
             self::Proveedor => 'Proveedor',
             self::Empleado => 'Empleado',
@@ -32,6 +34,9 @@ enum RolTercero: string
     public function cuentaPorDefecto(): ?string
     {
         return match ($this) {
+            // Un prospecto no tiene cuenta corriente: todavía no se le
+            // vendió nada.
+            self::Prospecto => null,
             self::Cliente => '1.1.02.001',
             self::Proveedor => '2.1.01.001',
             self::Empleado => '2.1.03.001',
