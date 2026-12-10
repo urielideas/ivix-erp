@@ -41,6 +41,7 @@ class Oportunidad extends Model
         'recibida_el',
         'modelo',
         'equipos',
+        'moneda',
         'ahorro_mensual',
         'ahorro_anual',
         'meses_recupero',
@@ -70,14 +71,19 @@ class Oportunidad extends Model
     {
         return $this->ahorro_mensual === null
             ? null
-            : Monto::centavosDe((int) $this->ahorro_mensual, Moneda::Ars);
+            : Monto::centavosDe((int) $this->ahorro_mensual, $this->monedaDelRoi());
     }
 
     public function ahorroAnual(): ?Monto
     {
         return $this->ahorro_anual === null
             ? null
-            : Monto::centavosDe((int) $this->ahorro_anual, Moneda::Ars);
+            : Monto::centavosDe((int) $this->ahorro_anual, $this->monedaDelRoi());
+    }
+
+    public function monedaDelRoi(): Moneda
+    {
+        return Moneda::from($this->moneda ?? Moneda::Ars->value);
     }
 
     public function traeCalculoDeRoi(): bool
@@ -94,7 +100,7 @@ class Oportunidad extends Model
             return null;
         }
 
-        $texto = 'Calculó un ahorro de '.$this->ahorroMensual()->escrito().' por mes';
+        $texto = 'Calculó un ahorro de '.$this->ahorroMensual()->conMoneda().' por mes';
 
         if ($this->equipos !== null && $this->equipos > 1) {
             $texto .= ' con '.$this->equipos.' equipos';

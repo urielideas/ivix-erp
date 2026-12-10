@@ -183,6 +183,51 @@ class ConsultasDelSitioTest extends TestCase
         $this->assertSame('Marcela Ibáñez', $oportunidad->tercero->razon_social);
     }
 
+    /**
+     * El calculador del sitio también trabaja en dólares.
+     *
+     * Guardarlo todo como pesos le daría al vendedor un número mil veces
+     * equivocado, y lo diría en voz alta frente al prospecto.
+     */
+    public function test_el_ahorro_en_dolares_no_se_guarda_como_pesos(): void
+    {
+        $oportunidad = $this->recibir(
+            origen: OrigenDeLaConsulta::CalculadorRoi,
+            roi: RoiDelSitio::de(
+                modelo: 'GS140',
+                equipos: 1,
+                ahorroMensual: Monto::de('4200.00', Moneda::Usd),
+                ahorroAnual: Monto::de('50400.00', Moneda::Usd),
+            ),
+        );
+
+        $this->assertSame(Moneda::Usd, $oportunidad->ahorroMensual()->moneda());
+        $this->assertSame('USD 4.200,00', $oportunidad->ahorroMensual()->conMoneda());
+    }
+
+    public function test_el_endpoint_respeta_la_moneda_del_calculador(): void
+    {
+        config(['services.sitio.clave' => 'la-clave-buena']);
+
+        $cuerpo = $this->cuerpo();
+        $cuerpo['origen'] = 'calculador_roi';
+        $cuerpo['roi'] = [
+            'modelo' => 'GS140',
+            'equipos' => 1,
+            'moneda' => 'usd',
+            'ahorro_mensual' => 4200,
+            'ahorro_anual' => 50400,
+        ];
+
+        $this->postJson('/api/sitio/consultas', $cuerpo, ['X-IVIX-Clave' => 'la-clave-buena'])
+            ->assertStatus(201);
+
+        $oportunidad = Oportunidad::query()->firstOrFail();
+
+        $this->assertSame(Moneda::Usd, $oportunidad->ahorroMensual()->moneda());
+        $this->assertSame(420000, $oportunidad->ahorroMensual()->centavos());
+    }
+
     public function test_el_endpoint_sin_clave_se_rechaza(): void
     {
         config(['services.sitio.clave' => 'la-clave-buena']);

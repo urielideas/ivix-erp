@@ -37,6 +37,7 @@ class ConsultasController
             'roi' => ['nullable', 'array'],
             'roi.modelo' => ['required_with:roi', 'string', 'max:60'],
             'roi.equipos' => ['nullable', 'integer', 'min:1'],
+            'roi.moneda' => ['nullable', 'string', 'in:ars,usd,ARS,USD'],
             'roi.ahorro_mensual' => ['required_with:roi', 'numeric'],
             'roi.ahorro_anual' => ['required_with:roi', 'numeric'],
             'roi.meses_recupero' => ['nullable', 'string', 'max:20'],
@@ -86,11 +87,15 @@ class ConsultasController
             return null;
         }
 
+        // La del calculador, no la nuestra: el visitante pudo calcular en
+        // dólares, y mostrarlo como pesos es un número mil veces equivocado.
+        $moneda = Moneda::from(mb_strtoupper((string) ($roi['moneda'] ?? 'ARS')));
+
         return RoiDelSitio::de(
             modelo: (string) $roi['modelo'],
             equipos: (int) ($roi['equipos'] ?? 1),
-            ahorroMensual: Monto::de(number_format((float) $roi['ahorro_mensual'], 2, '.', ''), Moneda::Ars),
-            ahorroAnual: Monto::de(number_format((float) $roi['ahorro_anual'], 2, '.', ''), Moneda::Ars),
+            ahorroMensual: Monto::de(number_format((float) $roi['ahorro_mensual'], 2, '.', ''), $moneda),
+            ahorroAnual: Monto::de(number_format((float) $roi['ahorro_anual'], 2, '.', ''), $moneda),
             mesesDeRecupero: $roi['meses_recupero'] ?? null,
             horasLiberadasPorMes: $roi['horas_liberadas'] ?? null,
         );

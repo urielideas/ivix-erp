@@ -5,6 +5,7 @@ namespace App\Dominio\Comercial\Acciones;
 use App\Dominio\Comercial\ConsultaDelSitio;
 use App\Dominio\Comercial\EstadoOportunidad;
 use App\Dominio\Comercial\Excepciones\ConsultaInvalida;
+use App\Dominio\Comun\Moneda;
 use App\Dominio\Terceros\Acciones\RegistrarTercero;
 use App\Dominio\Terceros\CondicionIva;
 use App\Dominio\Terceros\RolTercero;
@@ -61,6 +62,7 @@ class RecibirConsultaDelSitio
                 // Tal como lo vio el visitante.
                 'modelo' => $consulta->roi?->modelo,
                 'equipos' => $consulta->roi?->equipos,
+                'moneda' => ($consulta->roi?->moneda() ?? Moneda::Ars)->value,
                 'ahorro_mensual' => $consulta->roi?->ahorroMensual->centavos(),
                 'ahorro_anual' => $consulta->roi?->ahorroAnual->centavos(),
                 'meses_recupero' => $consulta->roi?->mesesDeRecupero,

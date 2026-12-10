@@ -16,12 +16,12 @@
                 <div>
                     <div class="text-xs text-gray-500 dark:text-gray-400">Ahorro por mes</div>
                     <div class="font-mono text-lg font-semibold text-success-600 dark:text-success-400">
-                        {{ $o->ahorroMensual()->escrito() }}
+                        {{ $o->ahorroMensual()->conMoneda() }}
                     </div>
                 </div>
                 <div>
                     <div class="text-xs text-gray-500 dark:text-gray-400">Ahorro por año</div>
-                    <div class="font-mono text-lg font-semibold">{{ $o->ahorroAnual()->escrito() }}</div>
+                    <div class="font-mono text-lg font-semibold">{{ $o->ahorroAnual()->conMoneda() }}</div>
                 </div>
                 <div>
                     <div class="text-xs text-gray-500 dark:text-gray-400">Modelo</div>

@@ -2,6 +2,7 @@
 
 namespace App\Dominio\Comercial;
 
+use App\Dominio\Comun\Moneda;
 use App\Dominio\Comun\Monto;
 
 /**
@@ -38,5 +39,13 @@ final readonly class RoiDelSitio
             $mesesDeRecupero,
             $horasLiberadasPorMes,
         );
+    }
+
+    /**
+     * En qué moneda lo calculó el visitante.
+     */
+    public function moneda(): Moneda
+    {
+        return $this->ahorroMensual->moneda();
     }
 }

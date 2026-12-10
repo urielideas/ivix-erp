@@ -41,7 +41,7 @@ class OportunidadesTable
                 // abrir la conversación.
                 TextColumn::make('ahorro_mensual')
                     ->label('Calculó ahorrar')
-                    ->state(fn (Oportunidad $o): ?string => $o->ahorroMensual()?->escrito())
+                    ->state(fn (Oportunidad $o): ?string => $o->ahorroMensual()?->conMoneda())
                     ->description(fn (Oportunidad $o): ?string => $o->meses_recupero === null
                         ? null
                         : 'recupero en '.$o->meses_recupero.' meses')
