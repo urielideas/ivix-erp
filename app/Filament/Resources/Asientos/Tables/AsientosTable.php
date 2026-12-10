@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Asientos\Tables;
 
 use App\Dominio\Comun\Monto;
 use App\Dominio\Contabilidad\EstadoAsiento;
+use App\Dominio\Contabilidad\TipoAsiento;
 use App\Models\Contabilidad\Asiento;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -40,6 +41,17 @@ class AsientosTable
                     ->description(fn (Asiento $asiento): ?string => $asiento->origen_type !== null
                         ? 'Generado por '.class_basename($asiento->origen_type)
                         : null),
+
+                // Solo se muestra cuando no es un asiento común: una etiqueta
+                // «Normal» repetida en cada renglón no dice nada, y lo que
+                // importa es ver de un vistazo cuáles son de apertura o cierre.
+                TextColumn::make('tipo')
+                    ->label('Tipo')
+                    ->badge()
+                    ->color('gray')
+                    ->formatStateUsing(fn (TipoAsiento $state): ?string => $state === TipoAsiento::Normal
+                        ? null
+                        : $state->etiqueta()),
 
                 TextColumn::make('suma_debe')
                     ->label('Debe')
@@ -81,6 +93,16 @@ class AsientosTable
                 SelectFilter::make('ejercicio')
                     ->label('Ejercicio')
                     ->relationship('ejercicio', 'numero'),
+
+                SelectFilter::make('tipo')
+
+                    ->label('Tipo')
+
+                    ->options(collect(TipoAsiento::cases())
+
+                        ->mapWithKeys(fn (TipoAsiento $t): array => [$t->value => $t->etiqueta()])
+
+                        ->all()),
 
                 SelectFilter::make('estado')
                     ->label('Estado')

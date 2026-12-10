@@ -43,6 +43,22 @@ final class RenglonPedido
     }
 
     /**
+     * Las mismas puertas, cuando el importe ya viene como Monto.
+     *
+     * Existen para no tener que convertir un Monto a texto y volver a
+     * parsearlo, que es una ida y vuelta donde se pierde precisión por nada.
+     */
+    public static function debeDe(PlanCuenta $cuenta, Monto $importe, ?string $detalle = null): self
+    {
+        return new self($cuenta, $importe, true, $detalle);
+    }
+
+    public static function haberDe(PlanCuenta $cuenta, Monto $importe, ?string $detalle = null): self
+    {
+        return new self($cuenta, $importe, false, $detalle);
+    }
+
+    /**
      * Deja anotado el importe en la moneda del hecho original y la cotización
      * usada, sin lo cual la diferencia de cambio no se puede reconstruir.
      */

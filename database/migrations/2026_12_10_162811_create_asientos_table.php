@@ -18,6 +18,9 @@ return new class extends Migration
             $table->date('fecha');
             $table->string('concepto', 255);
             $table->string('moneda', 3);
+            // Apertura y cierre no son movimientos del período y se
+            // listan aparte en los libros.
+            $table->string('tipo', 20)->default('normal');
             $table->string('estado', 16)->default('borrador');
 
             // El comprobante que lo generó, si no se cargó a mano.

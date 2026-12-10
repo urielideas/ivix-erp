@@ -4,6 +4,7 @@ namespace Database\Factories\Contabilidad;
 
 use App\Dominio\Comun\Moneda;
 use App\Dominio\Contabilidad\EstadoAsiento;
+use App\Dominio\Contabilidad\TipoAsiento;
 use App\Models\Contabilidad\Asiento;
 use App\Models\Contabilidad\Ejercicio;
 use Carbon\CarbonImmutable;
@@ -26,6 +27,7 @@ class AsientoFactory extends Factory
             'fecha' => CarbonImmutable::create(2021, 1, 15),
             'concepto' => ucfirst(fake()->words(3, true)),
             'moneda' => Moneda::Ars,
+            'tipo' => TipoAsiento::Normal,
             'estado' => EstadoAsiento::Borrador,
         ];
     }

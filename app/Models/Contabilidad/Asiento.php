@@ -5,6 +5,7 @@ namespace App\Models\Contabilidad;
 use App\Dominio\Comun\Moneda;
 use App\Dominio\Comun\Monto;
 use App\Dominio\Contabilidad\EstadoAsiento;
+use App\Dominio\Contabilidad\TipoAsiento;
 use Carbon\CarbonImmutable;
 use Database\Factories\Contabilidad\AsientoFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -38,6 +39,7 @@ class Asiento extends Model
         'fecha',
         'concepto',
         'moneda',
+        'tipo',
         'estado',
         'origen_type',
         'origen_id',
@@ -126,6 +128,7 @@ class Asiento extends Model
         return [
             'fecha' => 'immutable_date',
             'moneda' => Moneda::class,
+            'tipo' => TipoAsiento::class,
             'estado' => EstadoAsiento::class,
             'numero' => 'integer',
             'registrado_at' => 'immutable_datetime',

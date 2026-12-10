@@ -3,10 +3,13 @@
 namespace Database\Seeders;
 
 use App\Dominio\Comun\Moneda;
+use App\Dominio\Comun\Monto;
+use App\Dominio\Contabilidad\Acciones\CargarSaldosDeApertura;
 use App\Dominio\Contabilidad\Acciones\RegistrarAsiento;
 use App\Dominio\Contabilidad\EstadoEjercicio;
 use App\Dominio\Contabilidad\EstadoPeriodo;
 use App\Dominio\Contabilidad\RenglonPedido;
+use App\Dominio\Contabilidad\SaldoDeApertura;
 use App\Models\Contabilidad\Ejercicio;
 use App\Models\Contabilidad\Periodo;
 use App\Models\Contabilidad\PlanCuenta;
@@ -46,6 +49,8 @@ class DemoSeeder extends Seeder
             return;
         }
 
+        $this->cargarLaApertura($ejercicio);
+
         $registrar = app(RegistrarAsiento::class);
 
         foreach ($this->movimientos() as [$fecha, $concepto, $renglones]) {
@@ -62,6 +67,42 @@ class DemoSeeder extends Seeder
                 ),
             );
         }
+    }
+
+    /**
+     * El balance con el que arranca el ejercicio, como vendría del sistema
+     * anterior. Entra por la acción de apertura, así que si no cuadrara este
+     * seeder fallaría.
+     */
+    private function cargarLaApertura(Ejercicio $ejercicio): void
+    {
+        $saldos = [];
+
+        foreach ([
+            ['1.1.01.010', '18400000.00', true],
+            ['1.1.02.001', '6250000.00', true],
+            ['1.1.04.001', '31000000.00', true],
+            ['1.1.04.002', '4100000.00', true],
+            ['1.2.01.003', '2600000.00', true],
+            ['1.2.01.004', '1900000.00', true],
+            ['1.2.01.090', '1350000.00', false],
+            ['2.1.01.001', '7300000.00', false],
+            ['2.1.01.002', '9800000.00', false],
+            ['2.1.02.002', '1450000.00', false],
+            ['2.1.03.001', '3100000.00', false],
+            ['2.1.05.002', '950000.00', false],
+            ['3.1.01.001', '30000000.00', false],
+            ['3.2.01.001', '10300000.00', false],
+        ] as [$codigo, $importe, $alDebe]) {
+            $monto = Monto::de($importe, Moneda::Ars);
+            $cuenta = $this->cuenta($codigo);
+
+            $saldos[] = $alDebe
+                ? SaldoDeApertura::deudor($cuenta, $monto)
+                : SaldoDeApertura::acreedor($cuenta, $monto);
+        }
+
+        app(CargarSaldosDeApertura::class)->handle($ejercicio, $saldos);
     }
 
     /**

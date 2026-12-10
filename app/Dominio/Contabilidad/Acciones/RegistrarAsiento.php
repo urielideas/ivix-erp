@@ -7,6 +7,7 @@ use App\Dominio\Comun\Monto;
 use App\Dominio\Contabilidad\EstadoAsiento;
 use App\Dominio\Contabilidad\Excepciones\AsientoInvalido;
 use App\Dominio\Contabilidad\RenglonPedido;
+use App\Dominio\Contabilidad\TipoAsiento;
 use App\Models\Contabilidad\Asiento;
 use App\Models\Contabilidad\Ejercicio;
 use App\Models\Contabilidad\Periodo;
@@ -35,6 +36,7 @@ class RegistrarAsiento
         array $renglones,
         ?object $origen = null,
         ?int $registradoPor = null,
+        TipoAsiento $tipo = TipoAsiento::Normal,
     ): Asiento {
         $this->validar($ejercicio, $fecha, $moneda, $renglones);
 
@@ -46,6 +48,7 @@ class RegistrarAsiento
             $renglones,
             $origen,
             $registradoPor,
+            $tipo,
         ): Asiento {
             $asiento = Asiento::query()->create([
                 'ejercicio_id' => $ejercicio->id,
@@ -53,6 +56,7 @@ class RegistrarAsiento
                 'fecha' => $fecha,
                 'concepto' => $concepto,
                 'moneda' => $moneda,
+                'tipo' => $tipo,
                 'estado' => EstadoAsiento::Registrado,
                 'origen_type' => $origen !== null ? $origen::class : null,
                 'origen_id' => $origen?->getKey(),
