@@ -37,6 +37,7 @@ class AccesoSeeder extends Seeder
         // en blanco que parece un error. Todo lo demás se habilita a mano.
         if ($usuario->wasRecentlyCreated) {
             $usuario->dar(Permiso::TercerosVer);
+            $usuario->dar(Permiso::InventarioVer);
         }
     }
 }

@@ -37,6 +37,14 @@ enum Permiso: string
     case FiscalPuntosVentaAdministrar = 'fiscal.puntos_venta.administrar';
     case FiscalLibrosVer = 'fiscal.libros.ver';
 
+    // Inventario
+    case InventarioVer = 'inventario.ver';
+    case InventarioProductosEditar = 'inventario.productos.editar';
+    case InventarioDepositosEditar = 'inventario.depositos.editar';
+    case InventarioSeriesRecibir = 'inventario.series.recibir';
+    case InventarioSeriesMover = 'inventario.series.mover';
+    case InventarioAjustar = 'inventario.ajustar';
+
     // Sistema
     case SistemaUsuariosAdministrar = 'sistema.usuarios.administrar';
     case SistemaRolesAdministrar = 'sistema.roles.administrar';
@@ -48,6 +56,7 @@ enum Permiso: string
             str_starts_with($this->value, 'contabilidad.') => 'Contabilidad',
             str_starts_with($this->value, 'terceros.') => 'Terceros',
             str_starts_with($this->value, 'fiscal.') => 'Fiscal',
+            str_starts_with($this->value, 'inventario.') => 'Inventario',
             default => 'Sistema',
         };
     }
@@ -74,6 +83,13 @@ enum Permiso: string
             self::FiscalCertificadoCargar => 'Cargar el certificado de ARCA',
             self::FiscalPuntosVentaAdministrar => 'Administrar los puntos de venta',
             self::FiscalLibrosVer => 'Ver los libros de IVA',
+
+            self::InventarioVer => 'Ver productos, depósitos y números de serie',
+            self::InventarioProductosEditar => 'Dar de alta y modificar productos',
+            self::InventarioDepositosEditar => 'Administrar los depósitos',
+            self::InventarioSeriesRecibir => 'Recibir unidades y darles número de serie',
+            self::InventarioSeriesMover => 'Mover unidades: trasladar, reservar, entregar',
+            self::InventarioAjustar => 'Ajustar el inventario a mano',
 
             self::SistemaUsuariosAdministrar => 'Administrar usuarios',
             self::SistemaRolesAdministrar => 'Administrar roles y permisos',
