@@ -201,6 +201,35 @@ final class Monto
     }
 
     /**
+     * El importe como se escribe en castellano: `'1.234,56'`.
+     *
+     * Con enteros, no dividiendo por cien: un importe de catorce cifras
+     * dividido en coma flotante pierde el último centavo, y es justo el que
+     * se mira en una conciliación.
+     */
+    public function escrito(): string
+    {
+        $magnitud = abs($this->centavos);
+        $decimales = $this->moneda->decimales();
+        $escala = (int) bcpow('10', (string) $decimales);
+
+        return sprintf(
+            '%s%s,%0'.$decimales.'d',
+            $this->centavos < 0 ? '-' : '',
+            number_format(intdiv($magnitud, $escala), 0, ',', '.'),
+            $magnitud % $escala,
+        );
+    }
+
+    /**
+     * El importe con el código de moneda adelante: `'ARS 1.234,56'`.
+     */
+    public function conMoneda(): string
+    {
+        return $this->moneda->value.' '.$this->escrito();
+    }
+
+    /**
      * Redondea un decimal escrito a entero, según el modo pedido.
      */
     private static function aEntero(string $valor, Redondeo $redondeo): int

@@ -188,6 +188,31 @@ class MontoTest extends TestCase
         Monto::de('100.00', Moneda::Ars)->repartir(0);
     }
 
+    public function test_se_escribe_con_separador_de_miles_y_coma_decimal(): void
+    {
+        $this->assertSame('1.234,56', Monto::de('1234.56', Moneda::Ars)->escrito());
+        $this->assertSame('0,05', Monto::de('0.05', Moneda::Ars)->escrito());
+        $this->assertSame('-1.234,56', Monto::de('-1234.56', Moneda::Ars)->escrito());
+        $this->assertSame('0,00', Monto::cero(Moneda::Ars)->escrito());
+    }
+
+    /**
+     * Sin dividir por 100: un importe grande dividido en coma flotante pierde
+     * el ultimo centavo, y es justo el que se mira en una conciliacion.
+     */
+    public function test_se_escribe_exacto_en_importes_grandes(): void
+    {
+        $este = Monto::centavosDe(999999999999999, Moneda::Ars);
+
+        $this->assertSame('9.999.999.999.999,99', $este->escrito());
+    }
+
+    public function test_se_escribe_con_la_moneda_adelante(): void
+    {
+        $this->assertSame('ARS 1.234,56', Monto::de('1234.56', Moneda::Ars)->conMoneda());
+        $this->assertSame('USD 1.234,56', Monto::de('1234.56', Moneda::Usd)->conMoneda());
+    }
+
     /**
      * @param  list<Monto>  $partes
      */
