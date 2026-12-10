@@ -36,6 +36,7 @@ class PlanCuenta extends Model
         'padre_id',
         'imputable',
         'activa',
+        'regularizadora',
         'moneda_origen',
         'notas',
     ];
@@ -43,6 +44,7 @@ class PlanCuenta extends Model
     protected $attributes = [
         'imputable' => true,
         'activa' => true,
+        'regularizadora' => false,
     ];
 
     /**
@@ -87,6 +89,19 @@ class PlanCuenta extends Model
         return $this->imputable && $this->activa;
     }
 
+    /**
+     * Si el saldo normal de la cuenta está en el debe.
+     *
+     * Sale del tipo, salvo en las regularizadoras: esas restan del rubro que
+     * corrigen, así que acumulan del lado contrario.
+     */
+    public function saldoEnDebe(): bool
+    {
+        return $this->regularizadora
+            ? ! $this->tipo->saldoEnDebe()
+            : $this->tipo->saldoEnDebe();
+    }
+
     public function monedaOrigen(): ?Moneda
     {
         return $this->moneda_origen !== null
@@ -103,6 +118,7 @@ class PlanCuenta extends Model
             'tipo' => TipoCuenta::class,
             'imputable' => 'boolean',
             'activa' => 'boolean',
+            'regularizadora' => 'boolean',
         ];
     }
 }

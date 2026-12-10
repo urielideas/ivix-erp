@@ -20,6 +20,11 @@ return new class extends Migration
             $table->boolean('imputable')->default(true);
             $table->boolean('activa')->default(true);
 
+            // Una regularizadora resta del rubro que corrige, asi que su saldo
+            // normal esta del lado contrario al de su tipo: la amortizacion
+            // acumulada es del activo y sin embargo acumula en el haber.
+            $table->boolean('regularizadora')->default(false);
+
             // Una cuenta en moneda extranjera lleva además el saldo en su
             // moneda de origen, para poder medir la diferencia de cambio.
             $table->string('moneda_origen', 3)->nullable();

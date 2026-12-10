@@ -40,6 +40,14 @@ class PlanCuentaFactory extends Factory
         return $this->state(['imputable' => false]);
     }
 
+    /**
+     * Una regularizadora: previsión para incobrables, amortización acumulada.
+     */
+    public function regularizadora(): static
+    {
+        return $this->state(['regularizadora' => true]);
+    }
+
     public function inactiva(): static
     {
         return $this->state(['activa' => false]);
