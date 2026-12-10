@@ -146,3 +146,41 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+---
+
+# Reglas de este proyecto
+
+## El manual de usuario se mantiene al día
+
+`docs/manual-de-usuario.md` describe todas las secciones y funciones del sistema
+para quien lo usa. **El usuario pidió explícitamente que exista y que se
+mantenga actualizado después de cada cambio o nuevo desarrollo.**
+
+Esto es una excepción a la regla de arriba sobre archivos de documentación: ese
+archivo ya está pedido, así que actualizarlo no necesita pedirlo de nuevo.
+
+**En el mismo commit que el cambio**, no después:
+
+- **Función nueva** (pantalla, acción de dominio, informe, permiso): agregar su
+  sección donde corresponda, con para qué sirve, qué se carga, qué pasa al
+  confirmar y qué permiso hace falta.
+- **Regla de negocio nueva o cambiada**: actualizar la descripción de la regla.
+  Las reglas del manual son las que el código hace cumplir, no las deseables.
+- **Mensaje de error nuevo**: agregarlo a *Cuando el sistema no te deja*, con el
+  texto real y qué tiene que hacer el usuario.
+- **Algo que deja de faltar**: sacarlo de *Lo que todavía no hace* y documentarlo
+  como función.
+- **Menú reordenado o renombrado**: actualizar la tabla del menú y los
+  encabezados «Menú: …».
+
+Dos reglas sobre el contenido:
+
+1. **No documentar lo que el sistema no hace.** Un manual que promete funciones
+   inexistentes es peor que no tener manual. Antes de escribir que el sistema
+   hace algo, verificarlo en el código.
+2. **Escribirlo para quien usa el sistema**, no para quien lo programa: sin
+   nombres de clases ni de métodos. Los códigos de cuenta del plan sí van, porque
+   el usuario los ve en pantalla.
+
+Si un cambio no toca nada de lo que el manual describe, no hace falta tocarlo.
