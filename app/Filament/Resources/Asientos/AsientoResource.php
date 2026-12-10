@@ -2,17 +2,12 @@
 
 namespace App\Filament\Resources\Asientos;
 
-use App\Filament\Resources\Asientos\Pages\CreateAsiento;
-use App\Filament\Resources\Asientos\Pages\EditAsiento;
 use App\Filament\Resources\Asientos\Pages\ListAsientos;
 use App\Filament\Resources\Asientos\Pages\ViewAsiento;
-use App\Filament\Resources\Asientos\Schemas\AsientoForm;
-use App\Filament\Resources\Asientos\Schemas\AsientoInfolist;
 use App\Filament\Resources\Asientos\Tables\AsientosTable;
 use App\Models\Contabilidad\Asiento;
 use BackedEnum;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
@@ -34,16 +29,6 @@ class AsientoResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
-    public static function form(Schema $schema): Schema
-    {
-        return AsientoForm::configure($schema);
-    }
-
-    public static function infolist(Schema $schema): Schema
-    {
-        return AsientoInfolist::configure($schema);
-    }
-
     public static function table(Table $table): Table
     {
         return AsientosTable::configure($table);
@@ -56,13 +41,34 @@ class AsientoResource extends Resource
         ];
     }
 
+    /**
+     * Un asiento registrado no se crea ni se edita desde una pantalla.
+     *
+     * La única puerta de escritura es la acción de dominio, que es la que
+     * garantiza que cuadre; y un error registrado no se borra, se revierte.
+     * Un botón de «editar» rompería el append-only en silencio, que es lo
+     * único que hace auditable al libro.
+     */
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return false;
+    }
+
     public static function getPages(): array
     {
         return [
             'index' => ListAsientos::route('/'),
-            'create' => CreateAsiento::route('/create'),
             'view' => ViewAsiento::route('/{record}'),
-            'edit' => EditAsiento::route('/{record}/edit'),
         ];
     }
 }

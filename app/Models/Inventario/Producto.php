@@ -2,7 +2,10 @@
 
 namespace App\Models\Inventario;
 
+use App\Dominio\Comun\Moneda;
+use App\Dominio\Comun\Monto;
 use App\Dominio\Inventario\TipoProducto;
+use App\Dominio\Ventas\AlicuotaIva;
 use App\Models\Contabilidad\PlanCuenta;
 use Database\Factories\Inventario\ProductoFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -38,6 +41,8 @@ class Producto extends Model
         'lleva_serie',
         'unidad',
         'garantia_meses',
+        'precio_lista',
+        'alicuota_iva',
         'activo',
         'cuenta_venta_id',
         'cuenta_costo_id',
@@ -141,6 +146,20 @@ class Producto extends Model
     }
 
     /**
+     * El precio de lista como importe, o null si no tiene.
+     *
+     * Devolver cero cuando no hay precio sería decir que es gratis.
+     */
+    public function precio(): ?Monto
+    {
+        if ($this->precio_lista === null) {
+            return null;
+        }
+
+        return Monto::centavosDe($this->precio_lista, Moneda::Ars);
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -148,6 +167,8 @@ class Producto extends Model
         return [
             'tipo' => TipoProducto::class,
             'lleva_serie' => 'boolean',
+            'alicuota_iva' => AlicuotaIva::class,
+            'precio_lista' => 'integer',
             'activo' => 'boolean',
             'garantia_meses' => 'integer',
         ];

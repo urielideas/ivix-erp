@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Productos\Schemas;
 
 use App\Dominio\Inventario\TipoProducto;
+use App\Dominio\Ventas\AlicuotaIva;
 use App\Models\Contabilidad\PlanCuenta;
 use App\Models\Inventario\Producto;
 use Filament\Forms\Components\Select;
@@ -77,6 +78,34 @@ class ProductoForm
                         ->default(true),
                 ])
                 ->columns(3),
+
+            Section::make('Precio')
+                ->description('Lo que se le cobra al cliente. El renglón de la factura lo toma de acá, así que no hay que tipearlo cada vez.')
+                ->schema([
+                    TextInput::make('precio_lista')
+                        ->label('Precio de lista')
+                        ->prefix('$')
+                        ->numeric()
+                        ->step(0.01)
+                        // Se guarda en centavos y se muestra en pesos: la
+                        // conversión pasa por acá y por ningún otro lado.
+                        ->formatStateUsing(fn (?int $state): ?string => $state === null
+                            ? null
+                            : number_format($state / 100, 2, '.', ''))
+                        ->dehydrateStateUsing(fn (mixed $state): ?int => $state === null || $state === ''
+                            ? null
+                            : (int) round(((float) $state) * 100))
+                        ->helperText('Sin IVA. Dejarlo vacío obliga a escribir el precio en cada factura.'),
+
+                    Select::make('alicuota_iva')
+                        ->label('IVA que le corresponde')
+                        ->options(collect(AlicuotaIva::cases())
+                            ->mapWithKeys(fn (AlicuotaIva $a): array => [$a->value => $a->etiqueta()])
+                            ->all())
+                        ->default(AlicuotaIva::Veintiuno->value)
+                        ->required(),
+                ])
+                ->columns(2),
 
             Section::make('Cuentas contables')
                 ->description('Con qué cuentas se imputa cuando se vende o se compra.')

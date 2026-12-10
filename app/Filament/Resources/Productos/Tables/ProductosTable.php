@@ -39,6 +39,16 @@ class ProductosTable
                     ->label('Por serie')
                     ->boolean(),
 
+                // Un producto sin precio no se puede facturar sin tipearlo:
+                // conviene que se vea cuáles están así.
+                TextColumn::make('precio_lista')
+                    ->label('Precio')
+                    ->state(fn (Producto $producto): string => $producto->precio()?->escrito() ?? 'sin precio')
+                    ->color(fn (Producto $producto): ?string => $producto->precio() === null ? 'warning' : null)
+                    ->alignEnd()
+                    ->fontFamily('mono')
+                    ->sortable(),
+
                 // En los productos con serie el stock son las series: no hay
                 // contador aparte que pueda discrepar.
                 TextColumn::make('disponible')

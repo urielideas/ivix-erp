@@ -3,6 +3,7 @@
 namespace Database\Factories\Inventario;
 
 use App\Dominio\Inventario\TipoProducto;
+use App\Dominio\Ventas\AlicuotaIva;
 use App\Models\Inventario\Producto;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -25,6 +26,8 @@ class ProductoFactory extends Factory
             'lleva_serie' => false,
             'unidad' => 'unidad',
             'garantia_meses' => 0,
+            'precio_lista' => $this->faker->numberBetween(1_000_00, 9_000_000_00),
+            'alicuota_iva' => AlicuotaIva::Veintiuno,
             'activo' => true,
         ];
     }

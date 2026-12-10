@@ -25,7 +25,7 @@ class EmpresaSeeder extends Seeder
             return;
         }
 
-        Empresa::query()->create([
+        $empresa = Empresa::query()->create([
             'razon_social' => 'IVIX Robotics S.A.',
             'nombre_fantasia' => 'IVIX Robotics',
             // Provisorio: se reemplaza por el CUIT real al cargar el
@@ -36,6 +36,16 @@ class EmpresaSeeder extends Seeder
             'provincia' => Provincia::Caba,
             'web' => 'https://www.ivixrobotics.com',
             'entorno_arca' => EntornoArca::Homologacion,
+        ]);
+
+        // Sin punto de venta no se puede emitir nada: es el primer dato que
+        // pide ARCA y el que numera los comprobantes. El 1 se usa hasta que
+        // se den de alta los definitivos junto con el certificado.
+        $empresa->puntosVenta()->create([
+            'numero' => 1,
+            'descripcion' => 'Casa central',
+            'modalidad' => 'electronico',
+            'activo' => true,
         ]);
     }
 }

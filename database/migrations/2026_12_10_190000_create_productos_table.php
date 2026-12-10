@@ -22,6 +22,15 @@ return new class extends Migration
 
             $table->string('unidad', 20)->default('unidad');
             $table->unsignedInteger('garantia_meses')->default(0);
+
+            // El precio vive acá y no se tipea en cada factura: tipearlo es
+            // pedir que alguna vez salga mal, y una factura con el precio
+            // mal ya salió. En centavos, como todo importe.
+            $table->bigInteger('precio_lista')->nullable();
+
+            // 21 % por omisión: es la que corresponde salvo excepción, y
+            // dejarla en blanco obliga a elegirla cada vez.
+            $table->unsignedSmallInteger('alicuota_iva')->default(5);
             $table->boolean('activo')->default(true);
 
             $table->foreignId('cuenta_venta_id')->nullable()->constrained('plan_cuentas');

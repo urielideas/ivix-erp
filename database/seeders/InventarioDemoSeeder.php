@@ -7,6 +7,7 @@ use App\Dominio\Inventario\Acciones\RecibirSerie;
 use App\Dominio\Inventario\EstadoSerie;
 use App\Dominio\Inventario\MotivoMovimiento;
 use App\Dominio\Inventario\TipoProducto;
+use App\Dominio\Ventas\AlicuotaIva;
 use App\Models\Contabilidad\PlanCuenta;
 use App\Models\Inventario\Deposito;
 use App\Models\Inventario\Producto;
@@ -34,10 +35,10 @@ class InventarioDemoSeeder extends Seeder
             ['nombre' => 'Taller de service', 'direccion' => 'Planta Pilar, Buenos Aires'],
         );
 
-        $gs140 = $this->producto('GS140', 'Robot de limpieza industrial GS140', TipoProducto::Bien, true, 12);
-        $gs80 = $this->producto('GS80', 'Robot de limpieza GS80', TipoProducto::Bien, true, 12);
-        $this->producto('CEP-GS140', 'Juego de cepillos GS140', TipoProducto::Repuesto, false, 3);
-        $this->producto('SRV-PREV', 'Service preventivo', TipoProducto::Servicio, false, 0);
+        $gs140 = $this->producto('GS140', 'Robot de limpieza industrial GS140', TipoProducto::Bien, true, 12, 8_000_000_00);
+        $gs80 = $this->producto('GS80', 'Robot de limpieza GS80', TipoProducto::Bien, true, 12, 5_200_000_00);
+        $this->producto('CEP-GS140', 'Juego de cepillos GS140', TipoProducto::Repuesto, false, 3, 145_000_00);
+        $this->producto('SRV-PREV', 'Service preventivo', TipoProducto::Servicio, false, 0, 320_000_00);
 
         $recibir = app(RecibirSerie::class);
         $mover = app(MoverSerie::class);
@@ -99,6 +100,7 @@ class InventarioDemoSeeder extends Seeder
         TipoProducto $tipo,
         bool $llevaSerie,
         int $garantiaMeses,
+        ?int $precioLista = null,
     ): Producto {
         return Producto::query()->firstOrCreate(
             ['codigo' => $codigo],
@@ -107,6 +109,8 @@ class InventarioDemoSeeder extends Seeder
                 'tipo' => $tipo,
                 'lleva_serie' => $llevaSerie,
                 'garantia_meses' => $garantiaMeses,
+                'precio_lista' => $precioLista,
+                'alicuota_iva' => AlicuotaIva::Veintiuno,
                 'cuenta_venta_id' => $this->cuenta('4.1.01.001'),
                 'cuenta_costo_id' => $this->cuenta('5.1.01.001'),
                 'cuenta_stock_id' => $this->cuenta('1.1.04.001'),

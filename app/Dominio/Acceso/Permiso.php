@@ -51,6 +51,12 @@ enum Permiso: string
     case PosventaTrabajar = 'posventa.trabajar';
     case PosventaCerrar = 'posventa.cerrar';
 
+    // Ventas
+    case VentasVer = 'ventas.ver';
+    case VentasEmitir = 'ventas.emitir';
+    case VentasAnular = 'ventas.anular';
+    case VentasPreciosFijar = 'ventas.precios.fijar';
+
     // Sistema
     case SistemaUsuariosAdministrar = 'sistema.usuarios.administrar';
     case SistemaRolesAdministrar = 'sistema.roles.administrar';
@@ -64,6 +70,7 @@ enum Permiso: string
             str_starts_with($this->value, 'fiscal.') => 'Fiscal',
             str_starts_with($this->value, 'inventario.') => 'Inventario',
             str_starts_with($this->value, 'posventa.') => 'Posventa',
+            str_starts_with($this->value, 'ventas.') => 'Ventas',
             default => 'Sistema',
         };
     }
@@ -102,6 +109,11 @@ enum Permiso: string
             self::PosventaRecibir => 'Recibir un equipo y abrir su orden',
             self::PosventaTrabajar => 'Mover la orden por el taller',
             self::PosventaCerrar => 'Cerrar la orden y devolver el equipo',
+
+            self::VentasVer => 'Ver los comprobantes emitidos',
+            self::VentasEmitir => 'Emitir facturas y notas',
+            self::VentasAnular => 'Anular comprobantes con una nota de crédito',
+            self::VentasPreciosFijar => 'Fijar precios y descuentos',
 
             self::SistemaUsuariosAdministrar => 'Administrar usuarios',
             self::SistemaRolesAdministrar => 'Administrar roles y permisos',
