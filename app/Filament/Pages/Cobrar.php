@@ -125,7 +125,8 @@ class Cobrar extends Page
                                 TextInput::make('importe')
                                     ->label('Se le aplica')
                                     ->columnSpan(4)
-                                    ->required(),
+                                    ->required()
+                                    ->live(onBlur: true),
 
                                 TextInput::make('comprobante_id')->hidden(),
                             ]),

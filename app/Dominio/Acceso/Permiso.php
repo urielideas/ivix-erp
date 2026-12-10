@@ -57,6 +57,10 @@ enum Permiso: string
     case VentasAnular = 'ventas.anular';
     case VentasPreciosFijar = 'ventas.precios.fijar';
 
+    // Compras
+    case ComprasVer = 'compras.ver';
+    case ComprasRegistrar = 'compras.registrar';
+
     // Tesorería
     case TesoreriaVer = 'tesoreria.ver';
     case TesoreriaCobrar = 'tesoreria.cobrar';
@@ -78,6 +82,7 @@ enum Permiso: string
             str_starts_with($this->value, 'posventa.') => 'Posventa',
             str_starts_with($this->value, 'ventas.') => 'Ventas',
             str_starts_with($this->value, 'tesoreria.') => 'Tesorería',
+            str_starts_with($this->value, 'compras.') => 'Compras',
             default => 'Sistema',
         };
     }
@@ -121,6 +126,9 @@ enum Permiso: string
             self::VentasEmitir => 'Emitir facturas y notas',
             self::VentasAnular => 'Anular comprobantes con una nota de crédito',
             self::VentasPreciosFijar => 'Fijar precios y descuentos',
+
+            self::ComprasVer => 'Ver las facturas de proveedores',
+            self::ComprasRegistrar => 'Cargar facturas de proveedores',
 
             self::TesoreriaVer => 'Ver cobros, pagos y cuentas',
             self::TesoreriaCobrar => 'Registrar cobros',

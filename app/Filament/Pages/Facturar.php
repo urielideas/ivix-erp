@@ -177,12 +177,14 @@ class Facturar extends Page
                                     ->label('Cantidad')
                                     ->columnSpan(1)
                                     ->default('1')
-                                    ->required(),
+                                    ->required()
+                                    ->live(onBlur: true),
 
                                 TextInput::make('precio')
                                     ->label('Precio')
                                     ->columnSpan(2)
                                     ->required()
+                                    ->live(onBlur: true)
                                     ->helperText('Del producto; se puede pisar.'),
 
                                 Select::make('alicuota')

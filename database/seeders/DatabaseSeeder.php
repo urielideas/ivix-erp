@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
                 InventarioDemoSeeder::class,
                 PosventaDemoSeeder::class,
                 TesoreriaDemoSeeder::class,
+                ComprasDemoSeeder::class,
             ]);
         }
     }
