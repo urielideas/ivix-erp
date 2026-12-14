@@ -92,6 +92,27 @@ pagos. Un error no se borra: se corrige con otro documento que lo da vuelta.
 Esto es lo que hace auditable al sistema. Un botón de «editar» rompería eso en
 silencio: nadie sabría qué decía antes.
 
+**Tampoco lo borra el administrador.** No es una cuestión de jerarquía: un libro
+que alguien puede vaciar no respalda nada, y para eso están los libros. Lo que
+no se borra nunca, por nadie:
+
+| No se borra | Por qué |
+|---|---|
+| Asientos | Se revierten con otro asiento, y quedan los dos. |
+| Comprobantes de venta | Se anulan con nota de crédito. La numeración no puede tener huecos. |
+| Facturas de compra | Ya computaron IVA crédito fiscal: borrarlas descuadra el mes. |
+| Cobros y pagos | Ya movieron plata y ya hicieron su asiento. |
+| Datos de la empresa | Borrarla se lleva por delante el certificado de ARCA y los puntos de venta. |
+| Certificados de ARCA | Se reemplazan cargando otro. |
+| Números de serie | Son la historia de una unidad física. |
+| Órdenes de servicio | Son el respaldo de lo que se le hizo al equipo de un cliente. |
+| Oportunidades | Se cierran como perdidas. Son el rastro de alguien que pidió algo. |
+| Usuarios | Se desactivan, así lo que hicieron sigue teniendo nombre. |
+
+Sí se borra lo de catálogo que todavía no se usó: una cuenta del plan, un
+producto, un depósito, una cuenta de tesorería, un punto de venta, un rol, un
+tercero. Y aun así, si ya tiene movimientos, la base lo impide.
+
 ### 2. Lo que se registra, queda balanceado
 
 Todo asiento cuadra al centavo o no entra. No hay forma de guardar un asiento
@@ -815,6 +836,18 @@ apenas alguien completa un formulario, y aparecen en
   sitio, y el ERP descarta la que ya tiene.
 - **El spam no cruza.** Ensuciar el embudo del vendedor con basura es peor que no
   tener embudo.
+- **La puerta tiene dos frenos.** Uno cuenta todo lo que golpea, con clave o sin
+  ella, y es lo que impide que alguien pruebe claves de a millones. El otro
+  cuenta solo lo que ya pasó la clave, hasta 60 consultas por minuto, que es muy
+  por encima de lo que el sitio manda incluso reenviando las atrasadas. Si
+  alguna vez el sitio recibe una respuesta «Demasiadas consultas seguidas», la
+  consulta no se perdió: queda guardada y se reenvía.
+
+**Lo que el ERP no contesta nunca:** por ese endpoint no sale ningún detalle de
+cómo está hecho el sistema, ni siquiera cuando algo falla de verdad. Es lo único
+que responde sin sesión, y una pantalla de error con el detalle adentro es el
+mapa que busca cualquiera que esté probando. El sitio recibe «No se pudo
+procesar la consulta» y nada más.
 
 **El estado hoy:** el puente está **apagado** hasta que se configure. Para
 encenderlo hacen falta tres cosas, y las tres se hacen una sola vez:
@@ -901,6 +934,22 @@ con cada uno.
 | Aviso | Qué hacer |
 |---|---|
 | *«No se pueden operar importes de monedas distintas.»* | Convertir uno a la moneda del otro con una cotización explícita. El sistema no inventa el tipo de cambio. |
+
+---
+
+### Cuando no aparece lo que buscás
+
+No hay un aviso: la opción directamente no está en el menú, o la pantalla no
+abre. **Eso no es una falla, es el permiso que falta.**
+
+Cada pantalla pide el suyo, y el permiso gobierna la pantalla entera: verla,
+crear, modificar y borrar. Un rol que puede ver Tesorería no por eso puede
+cobrar, y uno que puede mirar los datos de la empresa no por eso puede
+cambiarlos.
+
+Si falta algo que necesitás para trabajar, es un cambio de rol: lo hace un
+administrador en **Sistema → Roles y permisos**, no se resuelve volviendo a
+entrar.
 
 ---
 
