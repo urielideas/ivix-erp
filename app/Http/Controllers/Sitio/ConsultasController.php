@@ -26,8 +26,10 @@ class ConsultasController
             'origen' => ['required', Rule::enum(OrigenDeLaConsulta::class)],
             'id_en_el_sitio' => ['required', 'integer', 'min:1'],
             'nombre' => ['nullable', 'string', 'max:160'],
-            'empresa' => ['nullable', 'string', 'max:190'],
-            'email' => ['nullable', 'string', 'max:190'],
+            // 160 y no 190: cuando el nombre viene vacío, la empresa pasa a
+            // ser el nombre, y esa columna es más corta.
+            'empresa' => ['nullable', 'string', 'max:160'],
+            'email' => ['nullable', 'email', 'max:190'],
             'telefono' => ['nullable', 'string', 'max:60'],
             // Con techo, como todos los demás. Sin él, lo que entre por
             // acá queda guardado entero, y el único límite sería el de la
@@ -39,10 +41,16 @@ class ConsultasController
 
             'roi' => ['nullable', 'array'],
             'roi.modelo' => ['required_with:roi', 'string', 'max:60'],
-            'roi.equipos' => ['nullable', 'integer', 'min:1'],
+            'roi.equipos' => ['nullable', 'integer', 'min:1', 'max:9999'],
             'roi.moneda' => ['nullable', 'string', 'in:ars,usd,ARS,USD'],
-            'roi.ahorro_mensual' => ['required_with:roi', 'numeric'],
-            'roi.ahorro_anual' => ['required_with:roi', 'numeric'],
+            /*
+             * Con techo y con piso. «numeric» acepta «1e400», que convertido
+             * a número da infinito, y de ahí en adelante no hay importe que
+             * valga: el pedido terminaba en un error del servidor con la
+             * traza entera del framework adentro.
+             */
+            'roi.ahorro_mensual' => ['required_with:roi', 'numeric', 'between:-99999999999,99999999999'],
+            'roi.ahorro_anual' => ['required_with:roi', 'numeric', 'between:-99999999999,99999999999'],
             'roi.meses_recupero' => ['nullable', 'string', 'max:20'],
             'roi.horas_liberadas' => ['nullable', 'string', 'max:20'],
         ]);

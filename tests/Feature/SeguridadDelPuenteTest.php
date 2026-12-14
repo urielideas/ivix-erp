@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Dominio\Comercial\Acciones\RecibirConsultaDelSitio;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -70,6 +72,81 @@ final class SeguridadDelPuenteTest extends TestCase
         $this->withHeader('X-IVIX-Clave', 'clave-de-prueba')
             ->postJson('/api/sitio/consultas', $this->consulta(['id_en_el_sitio' => 999]))
             ->assertStatus(429);
+    }
+
+    /**
+     * Un número que el sitio nunca mandaría, pero que alguien con la clave sí
+     * puede: «1e400» pasa is_numeric y al convertirlo a float da infinito.
+     */
+    public function test_un_numero_absurdo_no_revienta_el_endpoint(): void
+    {
+        $respuesta = $this->withHeader('X-IVIX-Clave', 'clave-de-prueba')
+            ->postJson('/api/sitio/consultas', $this->consulta([
+                'roi' => [
+                    'modelo' => 'GS140',
+                    'ahorro_mensual' => '1e400',
+                    'ahorro_anual' => 1,
+                ],
+            ]));
+
+        // 422 y no 500: el que manda tiene que enterarse de qué está mal, y
+        // una traza del framework le cuenta de más al que está probando.
+        $respuesta->assertStatus(422);
+    }
+
+    public function test_lo_que_no_es_un_correo_no_entra_como_correo(): void
+    {
+        $this->withHeader('X-IVIX-Clave', 'clave-de-prueba')
+            ->postJson('/api/sitio/consultas', $this->consulta([
+                'email' => 'esto no es un correo',
+            ]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('email');
+    }
+
+    public function test_el_nombre_no_puede_pasar_de_lo_que_entra_en_la_columna(): void
+    {
+        // La empresa se copia al nombre cuando el nombre viene vacío, y la
+        // columna del nombre es más corta: en Postgres eso es un 500.
+        $this->withHeader('X-IVIX-Clave', 'clave-de-prueba')
+            ->postJson('/api/sitio/consultas', $this->consulta([
+                'nombre' => null,
+                'empresa' => str_repeat('a', 175),
+            ]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('empresa');
+    }
+
+    public function test_un_error_inesperado_no_cuenta_como_esta_hecho_el_sistema(): void
+    {
+        // Con el modo de depuración encendido, que es como queda una
+        // instalación recién hecha si nadie lo apaga.
+        config(['app.debug' => true]);
+
+        /*
+         * La falla se provoca a propósito y desde adentro. Buscar una entrada
+         * que reviente sería probar esa entrada; lo que hay que probar es qué
+         * se contesta cuando algo falla, sea lo que sea.
+         */
+        $this->mock(RecibirConsultaDelSitio::class, function ($simulada): void {
+            $simulada->shouldReceive('handle')
+                ->andThrow(new RuntimeException('se cayó la base de datos'));
+        });
+
+        $respuesta = $this->withHeader('X-IVIX-Clave', 'clave-de-prueba')
+            ->postJson('/api/sitio/consultas', $this->consulta());
+
+        $respuesta->assertStatus(500);
+
+        $cuerpo = $respuesta->getContent() ?: '';
+
+        foreach (['vendor', 'Illuminate', '.php', 'trace', 'se cayó la base'] as $delata) {
+            $this->assertStringNotContainsString(
+                $delata,
+                $cuerpo,
+                'El endpoint público contó de más: '.$delata
+            );
+        }
     }
 
     public function test_la_clave_equivocada_no_gasta_el_cupo_de_las_buenas(): void
