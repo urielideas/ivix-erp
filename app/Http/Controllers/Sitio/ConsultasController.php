@@ -29,7 +29,10 @@ class ConsultasController
             'empresa' => ['nullable', 'string', 'max:190'],
             'email' => ['nullable', 'string', 'max:190'],
             'telefono' => ['nullable', 'string', 'max:60'],
-            'mensaje' => ['nullable', 'string'],
+            // Con techo, como todos los demás. Sin él, lo que entre por
+            // acá queda guardado entero, y el único límite sería el de la
+            // base de datos.
+            'mensaje' => ['nullable', 'string', 'max:20000'],
             'producto' => ['nullable', 'string', 'max:190'],
             'idioma' => ['nullable', 'string', 'size:2'],
             'recibida_el' => ['required', 'date'],

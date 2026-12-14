@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
  * acá, donde se trabaja. Sin esto, una consulta queda en el sitio y nadie
  * la sigue.
  */
-Route::middleware(ClaveDelSitio::class)
+Route::middleware(['throttle:sitio-puerta', ClaveDelSitio::class])
     ->prefix('sitio')
     ->group(function (): void {
         Route::post('consultas', ConsultasController::class);
